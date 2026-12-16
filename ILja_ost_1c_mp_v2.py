@@ -1362,6 +1362,7 @@ def oldway(
     writer: pd.ExcelWriter,
     shname: Worksheet,
     olddate: datetime.date,
+    lwritername: str,
 ):
     """Вывод карты устаревания
 
@@ -1393,26 +1394,48 @@ def oldway(
         "Склад / Контрагент / Работник",
         "Наименование категории запаса",
     ]
-    df_fsv = pd.pivot_table(
-        df_oldway,
-        index=pivot_ind,
-        columns="ДатаПервПост",
-        values="Конечный остаток_Сумма (без НДС)",
-        aggfunc="sum",
-    ).reset_index()
+    df_fsv = (
+        pd.pivot_table(
+            df_oldway,
+            index=pivot_ind,
+            columns="ДатаПервПост",
+            values="Конечный остаток_Сумма (без НДС)",
+            aggfunc="sum",
+        )
+        .reset_index()
+        .fillna(0)
+    )
 
     if shname.name:
-        df_fsv.to_excel(
-            writer,
-            # sheet_name="Карта_устаревания",
-            sheet_name=shname.name,
-            index=False,
+        format0 = gl_style.styles[lwritername]["gl_format0"]
+        wrap_format = gl_style.styles[lwritername]["gl_wrap_format"]
+
+        column_settings = [
+            {
+                "header": column,
+                "total_function": "sum",
+                "format": format0,
+                "header_format": wrap_format,
+            }
+            for column in df_fsv.columns
+        ]
+
+        shname.add_table(
+            1,
+            1,
+            1 + len(df_fsv.index) + 1,
+            1 + df_fsv.shape[1] - 1,
+            {
+                "data": df_fsv.values,
+                "columns": column_settings,
+                "style": "Table Style Medium 9",
+                "name": shname.name,
+                "total_row": True,
+            },
         )
     else:
         print("Ошибка при выводе карты устаревания")
 
-    rows, cols = df_fsv.shape
-    shname.autofilter(0, 0, rows, cols - 1)
     shname.autofit()
 
 
@@ -1584,7 +1607,7 @@ def report(
     combined(Gl_db)
 
     # --Вывод карты устаревания
-    oldway(dfl_s, gl_writer, oldway_sht, date3y_in_tt)
+    oldway(dfl_s, gl_writer, oldway_sht, date3y_in_tt, "gl_writer")
 
     if toch and client is not None:
         intoclickhouse(
@@ -1834,7 +1857,9 @@ def report(
 
         if pi["префиксл"] == "Р_СГИ":
             # --Вывод карты устаревания для СГИ
-            oldway(dfl_pl, gl_writer_sgi, oldway_sgi, date3y_in_tt)
+            oldway(
+                dfl_pl, gl_writer_sgi, oldway_sgi, date3y_in_tt, params["writer_name"]
+            )
 
         summ(pi["summlist"], dfl_pl, params, listmessage)  # ty: ignore[invalid-argument-type]
 
