@@ -320,7 +320,7 @@ def check_file_data(engine, modified, ftl) -> bool:
     lst_t = inspector.get_table_names()
     if "config_vp" not in lst_t:
         # если нет таблицы, создать начальный конфиг и записать в БД
-        datetime_object = datetime(2020, 1, 1, 0, 0, 0)  # noqa: DTZ001
+        datetime_object = datetime(2020, 1, 1, 0, 0, 0)
         values = {ftl: datetime_object}
         config_dct = {"config": values}
         conf_df = pd.DataFrame(config_dct)
@@ -359,7 +359,7 @@ def loadvp3(pathtovp: str, export_path="") -> bool:
             # list_of_files = list(Path(vpp).rglob("*.xlsx", case_sensitive=False))
             # list_of_files = list(Path(vpp).rglob("*.xlsx"))
 
-            nfiled = datetime(1970, 1, 1)  # noqa: DTZ001
+            nfiled = datetime(1970, 1, 1)
             file_tl = None
             dropfile = False
             for file_info in scandir(Path(vpp)):
@@ -368,7 +368,7 @@ def loadvp3(pathtovp: str, export_path="") -> bool:
                     and PureWindowsPath(file_info).suffix.lower() == ".xlsx"
                 ):
                     print(f"Найден файл: {file_info.name}")
-                    modified = datetime.fromtimestamp(file_info.stat().st_mtime)  # noqa: DTZ006
+                    modified = datetime.fromtimestamp(file_info.stat().st_mtime)
                     if modified > nfiled:
                         nfiled = modified
                         file_tl = file_info
@@ -542,7 +542,7 @@ def cleanvp(uri_pg: str, lc_import_df: pd.DataFrame, export_path="") -> bool:
             # сбросить колонки слева, переименовать по найденной строке,
             # сбросить строки сверху
             lc_import_df = (
-                lc_import_df.drop(lc_import_df.iloc[:, 0:coli], axis="columns")  # type: ignore
+                lc_import_df.drop(lc_import_df.iloc[:, 0:coli], axis="columns")
                 .rename(columns=lc_import_df.iloc[rowi])
                 .loc[rowi + 1 :]
             )
@@ -601,10 +601,10 @@ def cleanvp(uri_pg: str, lc_import_df: pd.DataFrame, export_path="") -> bool:
     indexes = [i for i, x in enumerate(lc_import_df.columns) if x == "Статус"]
     print(f"Обработка дубликата колонки 'Статус' в столбцах: {indexes}")
     if len(indexes) >= 2:
-        lc_import_df.columns.values[indexes[0]] = "Статус сводной"  # type: ignore
+        lc_import_df.columns.values[indexes[0]] = "Статус сводной"
 
     # выборка колонок по списку
-    lc_import_df = lc_import_df[lc_import_df.columns.intersection(goodcol)]  # type: ignore
+    lc_import_df = lc_import_df[lc_import_df.columns.intersection(goodcol)]
 
     # удаление колонок дубликатов
     lc_import_df = lc_import_df.loc[:, ~lc_import_df.columns.duplicated()].copy()
@@ -727,8 +727,7 @@ def loadfile(
         if len(header_row) > 1:
             # ветка работы с мультиндексом. объединение в строку
             res.columns = [
-                "_".join(filter(None, a))
-                for a in res.columns.to_flat_index()  # type: ignore
+                "_".join(filter(None, a)) for a in res.columns.to_flat_index()
             ]
         lisc = res.columns.to_list()
 
