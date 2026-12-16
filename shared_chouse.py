@@ -69,11 +69,11 @@ def timer(name: str, startTime=None) -> datetime | timedelta:
         (datetime | timedelta): Время запуска или время прошедшее с полученной даты запуска
     """
     if startTime:
-        elapsedt = datetime.now() - startTime  # noqa: DTZ005
+        elapsedt = datetime.now() - startTime
         print(f"Таймер: Прошло времени для [{name}]: {elapsedt}")
         return elapsedt
     else:
-        startTime = datetime.now()  # noqa: DTZ005
+        startTime = datetime.now()
         print(f"Таймер: Запущен [{name}] at {startTime}")
         return startTime
 
@@ -100,7 +100,7 @@ def check_file_data_ch(
     result = client.command(f"EXISTS {table_name}")
 
     if result != 1:
-        datetime_object = datetime(2020, 1, 1, 0, 0, 0)  # noqa: DTZ001
+        datetime_object = datetime(2020, 1, 1, 0, 0, 0)
         save_file_data_ch(client, datetime_object, ftl)
     else:
         conf_dict = (
