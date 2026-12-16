@@ -1357,7 +1357,12 @@ def combined(db_l: Datcls):
     return 0
 
 
-def oldway(df_loc: pd.DataFrame, shname: Worksheet, olddate: datetime.date):
+def oldway(
+    df_loc: pd.DataFrame,
+    writer: pd.ExcelWriter,
+    shname: Worksheet,
+    olddate: datetime.date,
+):
     """Вывод карты устаревания
 
     Args:
@@ -1396,11 +1401,16 @@ def oldway(df_loc: pd.DataFrame, shname: Worksheet, olddate: datetime.date):
         aggfunc="sum",
     ).reset_index()
 
-    df_fsv.to_excel(
-        gl_writer,
-        sheet_name="Карта_устаревания",
-        index=False,
-    )
+    if shname.name:
+        df_fsv.to_excel(
+            writer,
+            # sheet_name="Карта_устаревания",
+            sheet_name=shname.name,
+            index=False,
+        )
+    else:
+        print("Ошибка при выводе карты устаревания")
+
     rows, cols = df_fsv.shape
     shname.autofilter(0, 0, rows, cols - 1)
     shname.autofit()
@@ -1450,6 +1460,7 @@ def report(
     wssumm_kab = workbook_sgi.add_worksheet("Суммы_кабель")
     wssumm_truba = workbook_sgi.add_worksheet("Суммы_труба")
     wssumm_kta = workbook_sgi.add_worksheet("Суммы_кислота")
+    oldway_sgi = workbook_sgi.add_worksheet("Карта_устаревания_СГИ")
     wsfilter_sgi = workbook_sgi.add_worksheet("filter_СГИ")
     wsfilter_upng = workbook_sgi.add_worksheet("filter_УПНГ")
     wsfilter_udng = workbook_sgi.add_worksheet("filter_УДНГ")
@@ -1573,7 +1584,7 @@ def report(
     combined(Gl_db)
 
     # --Вывод карты устаревания
-    oldway(dfl_s, oldway_sht, date3y_in_tt)
+    oldway(dfl_s, gl_writer, oldway_sht, date3y_in_tt)
 
     if toch and client is not None:
         intoclickhouse(
@@ -1820,6 +1831,10 @@ def report(
             4:
         ]
         params["префиксл"] = pi["префиксл"]
+
+        if pi["префиксл"] == "Р_СГИ":
+            # --Вывод карты устаревания для СГИ
+            oldway(dfl_pl, gl_writer_sgi, oldway_sgi, date3y_in_tt)
 
         summ(pi["summlist"], dfl_pl, params, listmessage)  # ty: ignore[invalid-argument-type]
 
